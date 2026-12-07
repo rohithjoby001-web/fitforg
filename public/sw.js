@@ -1,6 +1,6 @@
-// Fitforg service worker — offline-first cache for the app shell + videos,
+// Fitforg service worker — offline-first cache for the app shell + exercise animations,
 // and the workout notifications (rest timer in the notification panel).
-const CACHE = 'fitforg-v3'
+const CACHE = 'fitforg-v4'
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
@@ -25,9 +25,9 @@ self.addEventListener('fetch', (e) => {
   // Don't intercept cross-origin requests (Google Fonts, etc.) — let them go to network.
   if (url.origin !== self.location.origin) return
 
-  // For videos: cache-first (they're large and stable), fall back to network.
-  // For everything else: network-first (so updates land quickly), fall back to cache.
-  if (url.pathname.startsWith('/videos/')) {
+  // Exercise animations (anim/*.svg and anim/thumb/*.webp): cache-first — they're stable, and once
+  // seen they keep working offline. Everything else: served from cache and refreshed in the background.
+  if (url.pathname.includes('/anim/')) {
     e.respondWith(
       caches.match(req).then((cached) =>
         cached || fetch(req).then((res) => {

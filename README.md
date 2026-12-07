@@ -31,26 +31,47 @@ npm run preview    # preview the production build locally
    - **Node version:** 18 or 20
 4. Deploy — you get a `*.pages.dev` URL
 
-## Add exercise videos later
+## Exercise animations
 
-Drop MP4 files in `public/videos/exercises/` named after the exercise ID, e.g.:
+Every exercise plays an animated form guide built from pose drawings (the same art GymMane uses). The files live in `public/anim/`:
 
 ```
-public/videos/exercises/
-├── squat.mp4
-├── squat-goblet.mp4
-├── db-lunge.mp4
-├── pushup.mp4
-└── ...
+public/anim/
+├── push-up.svg            # all pose frames of one movement, one <path> per frame
+├── goblet-squat.svg
+├── ...
+└── thumb/push-up-3.webp   # still of one frame, used for list thumbnails
 ```
 
-The app auto-detects each video on first load. If found, the SVG figure is hidden and the video plays (looped, muted, autoplay). If not found, the SVG stick-figure animation runs as fallback.
+`AN` in `src/app.js` maps each exercise ID to its animation file and the frames to play, e.g.
+`"squat-goblet":["goblet-squat",[3,2,1]]`. Playing the first to the last frame is the exercise's first cue
+("Sit back & down"), then it plays back ("Stand tall"). Each pose holds briefly, then cross-fades into the next,
+while the Ready / cue / rep counter overlay runs on top. Several exercises can share one file (a backpack squat uses
+the goblet-squat drawing, for example).
 
-Recommended specs: 480×480, MP4/H.264, no audio, ~600 kbps, 6–10 sec loop. Convert with ffmpeg:
+To change an exercise's animation, point its `AN` entry at another file in `public/anim/` (and add the matching
+`thumb/<file>-<last frame>.webp`). An optional third item sets the on-screen cue labels, e.g.
+`["Lower to the wall","Press away","Body in one line"]`. Without it, the exercise's motion labels are used. An exercise
+with no `AN` entry falls back to the drawn stick-figure guide. Right now every exercise has an animation.
 
-```bash
-ffmpeg -i input.mov -vf "scale=480:480:force_original_aspect_ratio=increase,crop=480,480" -an -b:v 600k -movflags +faststart squat.mp4
-```
+Nine moves that had no matching drawing were replaced by similar ones. Each kept its old ID so saved plans,
+history, warm-ups, cool-downs and swap lists keep working:
+
+| Old exercise | Replaced with | ID |
+|---|---|---|
+| Hip 90/90 | Cossack Squat | `hip90` |
+| Shadow Boxing | Seal Jack | `shadow-box` |
+| Thread the Needle | Hip Airplane | `t-spine` |
+| Back Widow | Superman Hold | `back-widow` |
+| Kettlebell Figure-8 | Kettlebell Lunge Pass-through | `kb-fig8` |
+| Wall Slide | Wall Push-up | `wall-slide` |
+| Overhead Triceps Stretch | Standing Toe Touch | `tri-stretch` |
+| Lying Spinal Twist | Deep Squat Hold | `spinal-twist` |
+| Figure-4 Glute Stretch | Butterfly Stretch | `fig4` |
+
+The service worker caches animations as they're viewed, and today's workout prefetches its own, so they keep working offline.
+
+Art credits and license: see `CREDITS.md`.
 
 ## Add PWA icons
 
